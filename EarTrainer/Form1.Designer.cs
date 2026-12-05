@@ -20,6 +20,7 @@
             base.Dispose(disposing);
         }
 
+
         #region Windows Form Designer generated code
 
         /// <summary>
@@ -109,6 +110,8 @@
             startButton.Location = new Point(300, 135);
             startButton.Name = "startButton";
             startButton.Size = new Size(200, 50);
+            startButton.MaximumSize = new Size(200, 50);
+            startButton.MinimumSize = new Size(200, 50);
             startButton.TabIndex = 1;
             startButton.Text = "Start";
             startButton.UseVisualStyleBackColor = true;
@@ -116,18 +119,20 @@
             // 
             // difficultyDropdown
             // 
-            difficultyDropdown.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            difficultyDropdown.Anchor = AnchorStyles.Top;
             difficultyDropdown.DropDownStyle = ComboBoxStyle.DropDownList;
             difficultyDropdown.FormattingEnabled = true;
             difficultyDropdown.Items.AddRange(new object[] { "Easy (single octave, no accidentals)", "Medium (single octave, includes accidentals)", "Hard (all octaves, includes accidentals)" });
             difficultyDropdown.Location = new Point(239, 61);
+            difficultyDropdown.MaximumSize = new Size(403, 0);
+            difficultyDropdown.MinimumSize = new Size(403, 0);
             difficultyDropdown.Name = "difficultyDropdown";
             difficultyDropdown.Size = new Size(403, 28);
             difficultyDropdown.TabIndex = 3;
             // 
             // difficultyLabel
             // 
-            difficultyLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            difficultyLabel.Anchor = AnchorStyles.Top;
             difficultyLabel.AutoSize = true;
             difficultyLabel.Location = new Point(103, 61);
             difficultyLabel.Name = "difficultyLabel";
@@ -141,6 +146,8 @@
             playSoundButton.Location = new Point(300, 135);
             playSoundButton.Name = "playSoundButton";
             playSoundButton.Size = new Size(200, 50);
+            playSoundButton.MaximumSize = new Size(200, 50);
+            playSoundButton.MinimumSize = new Size(200, 50);
             playSoundButton.TabIndex = 5;
             playSoundButton.Text = "Play Sound";
             playSoundButton.UseVisualStyleBackColor = true;
@@ -149,9 +156,11 @@
             // 
             // resetButton
             // 
-            resetButton.Location = new Point(676, 12);
+            resetButton.Location = new Point(680, 15);
             resetButton.Name = "resetButton";
-            resetButton.Size = new Size(94, 29);
+            resetButton.Size = new Size(90, 29);
+            resetButton.MinimumSize = new Size(90, 29);
+            resetButton.MaximumSize = new Size(90, 29);
             resetButton.TabIndex = 6;
             resetButton.Text = "Reset";
             resetButton.UseVisualStyleBackColor = true;
@@ -223,5 +232,6 @@
         private Label scoreStaticLabel;
         private Label scoreLabel;
         private Label correctIncorrectLabel;
+
     }
 }

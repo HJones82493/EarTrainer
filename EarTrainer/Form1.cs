@@ -4,8 +4,21 @@ namespace EarTrainer
 {
     public partial class Form1 : Form
     {
-        public int Score;
-        public int AskedQuestions;
+
+        // Private Constants
+        private static readonly string WINDOW_TITLE = "Ear Trainer";
+        private static readonly string PLAY_SOUND_BUTTON_DEFAULT_TEXT = "Play Sound";
+        private static readonly string START_BUTTON_DEFAULT_TEXT = "Start";
+        private static readonly string OPTION_BUTTON_DEFAULT_TEXT = "";
+        private static readonly string SCORE_STATIC_LABEL_DEFAULT_TEXT = "Score: ";
+        private static readonly string SCORE_LABEL_DEFAULT_TEXT = "0";
+        private static readonly string CORRECT_INCORRECT_LABEL_DEFAULT_TEXT = "";
+        private static readonly string DIFFICULTY_LABEL_DEFAULT_TEXT = "Difficulty:";
+        private static readonly int DEFAULT_DIFFICULTY = 0;
+        private static readonly int DEFAULT_SCORE = 0;
+        private static readonly int GROUP_OBJECT_PADDING = 5;
+        private static readonly int RESET_BUTTON_RIGHT_PADDING = 30;
+        private static readonly int RESET_BUTTON_TOP_PADDING = 15;
 
         private static readonly string[] WithAccidentals = [
             "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"
@@ -14,34 +27,89 @@ namespace EarTrainer
             "C", "D", "E", "F", "G", "A", "B"
         ];
 
-        private string[] Notes;
-        private int[] Octaves;
-        private Stack<string> Possibles;
-        private string CorrectNote;
-        private Sound CorrectSound;
+        private string[] Notes = [];
+        private int[] Octaves = [];
+        private Stack<string> Possibles = [];
+        private string CorrectNote = "";
+        private Sound? CorrectSound;
+        private List<Control>? CenterableObjects;
+
+        public int Score;
 
         public Form1()
         {
             InitializeComponent();
-            this.Text = "Ear Trainer";
-            difficultyDropdown.SelectedIndex = 0;
-            Score = 0;
-            correctIncorrectLabel.Text = "";
+            this.Resize += FormResize_RecalculatePositions;
+            this.Text = WINDOW_TITLE;
+            SetCenterableObjects();
+            SetInitialState();
 
         }
 
-        private void startButton_Click(object sender, EventArgs e)
+        #region InitFunctions
+        private void SetCenterableObjects()
         {
-            // First we need to hide some initial stuff
+            CenterableObjects = new List<Control>();
+            CenterableObjects.Add(correctIncorrectLabel);
+            CenterableObjects.Add(startButton);
+            CenterableObjects.Add(playSoundButton);
+        }
+
+        private void SetInitialState()
+        {
+            // First ensure all buttons and labels have correct default values
+            playSoundButton.Text = PLAY_SOUND_BUTTON_DEFAULT_TEXT;
+            startButton.Text = START_BUTTON_DEFAULT_TEXT;
+            firstOptionButton.Text = OPTION_BUTTON_DEFAULT_TEXT;
+            secondOptionButton.Text = OPTION_BUTTON_DEFAULT_TEXT;
+            thirdOptionButton.Text = OPTION_BUTTON_DEFAULT_TEXT;
+            fourthOptionButton.Text = OPTION_BUTTON_DEFAULT_TEXT;
+            scoreStaticLabel.Text = SCORE_STATIC_LABEL_DEFAULT_TEXT;
+            scoreLabel.Text = SCORE_LABEL_DEFAULT_TEXT;
+            correctIncorrectLabel.Text = CORRECT_INCORRECT_LABEL_DEFAULT_TEXT;
+            difficultyLabel.Text = DIFFICULTY_LABEL_DEFAULT_TEXT;
+
+            // Next set positions of relevant UI objects
+            CenterObject(correctIncorrectLabel);
+            CenterObject(startButton);
+            CenterGroupObjects([difficultyLabel, difficultyDropdown]);
+
+            // Next ensure default values are properly assigned
+            difficultyDropdown.SelectedIndex = DEFAULT_DIFFICULTY;
+            Score = DEFAULT_SCORE;
+            Octaves = [];
+            Notes = [];
+            Possibles = [];
+
+
+            // Finally set correct visibility for UI elements
+            difficultyDropdown.Show();
+            difficultyLabel.Show();
+            startButton.Show();
+            correctIncorrectLabel.Hide();
+            resetButton.Hide();
+            playSoundButton.Hide();
+            scoreStaticLabel.Hide();
+            scoreLabel.Hide();
+            buttonTable.Hide();
+        }
+
+        private void SetStartedState()
+        {
+            // First set correct visibility for UI elements
             difficultyDropdown.Hide();
             difficultyLabel.Hide();
             startButton.Hide();
+            correctIncorrectLabel.Show();
+            resetButton.Show();
             playSoundButton.Show();
-            buttonTable.Show();
-            scoreLabel.Show();
             scoreStaticLabel.Show();
-            
-            scoreLabel.Text = Score.ToString();
+            scoreLabel.Show();
+            buttonTable.Show();
+        }
+
+        private void SetOctavesAndNotes()
+        {
             switch (difficultyDropdown.SelectedIndex)
             {
                 case 0:
@@ -57,7 +125,15 @@ namespace EarTrainer
                     Notes = WithAccidentals;
                     break;
             }
+        }
 
+        #endregion InitFunctions
+
+        #region Button Event Handlers
+        private void startButton_Click(object sender, EventArgs e)
+        {
+            SetStartedState();
+            SetOctavesAndNotes();
             GenerateSounds();
         }
 
@@ -65,7 +141,11 @@ namespace EarTrainer
         {
             string buttonText = (sender as Button).Text;
             if (buttonText.Equals("Play Sound"))
+            {
+                SetChoiceButtonActivation(false);
                 CorrectSound.PlaySound();
+                SetChoiceButtonActivation(true);
+            }
             else
             {
                 playSoundButton.Text = "Play Sound";
@@ -73,17 +153,14 @@ namespace EarTrainer
                 correctIncorrectLabel.Hide();
                 GenerateSounds();
             }
-                
+
         }
 
         private void nextSound_Click(object sender, EventArgs e)
         {
-            int correctIncorrectLabelWidth;
-            int correctIncorrectLabelYPosition = correctIncorrectLabel.Location.Y;
-            int formWindowWidth = this.Width;
-
             string clickedText = (sender as Button).Text;
-            if (clickedText.Equals(CorrectNote)){
+            if (clickedText.Equals(CorrectNote))
+            {
                 Score++;
                 correctIncorrectLabel.Text = "Correct!";
             }
@@ -91,32 +168,90 @@ namespace EarTrainer
             {
                 correctIncorrectLabel.Text = "Incorrect! The correct answer was: " + CorrectNote;
             }
-            correctIncorrectLabelWidth = correctIncorrectLabel.Size.Width;
-            int remainingWidth = formWindowWidth - correctIncorrectLabelWidth;
-            int leftPositionAnchor = (int)Math.Floor(remainingWidth / 2.0);
-            correctIncorrectLabel.Location = new Point(leftPositionAnchor, correctIncorrectLabelYPosition);
+
+            CenterObject(correctIncorrectLabel);
             correctIncorrectLabel.Show();
             playSoundButton.Text = "Next Sound";
-            firstOptionButton.Enabled = false;
-            secondOptionButton.Enabled = false;
-            thirdOptionButton.Enabled = false;
-            fourthOptionButton.Enabled = false;
+            SetChoiceButtonActivation(false);
             scoreLabel.Text = Score.ToString();
         }
 
         private void resetButton_Click(object sender, EventArgs e)
         {
-            difficultyDropdown.Show();
-            difficultyLabel.Show();
-            startButton.Show();
-            playSoundButton.Hide();
-            buttonTable.Hide();
-            scoreLabel.Hide();
-            scoreStaticLabel.Hide();
-            correctIncorrectLabel.Hide();
-            Octaves = [];
-            Notes = [];
-            Score = 0;
+            SetInitialState();
+        }
+
+        #endregion Button Event Handlers
+
+        #region UI Element Positioning
+        private void CenterObject(Control objectToCenter)
+        {
+            int formWidth = this.Size.Width;
+            int objectYPosition = objectToCenter.Location.Y;
+            int objectWidth = objectToCenter.Width;
+
+            int leftPadding = (int)Math.Floor((formWidth - objectWidth) / 2.0);
+            objectToCenter.Location = new Point(leftPadding, objectYPosition);
+        }
+
+        private void CenterGroupObjects(Control[] objectsToCenter)
+        {
+            int formWidth = this.Size.Width;
+            int objectsYPosition = objectsToCenter[0].Location.Y;
+            int totalWidth = (objectsToCenter.Length - 1) * GROUP_OBJECT_PADDING;
+
+            // Yes this is the naive way, but it's more readable than anything witty or creative
+            foreach (Control obj in objectsToCenter)
+                totalWidth += obj.Width;
+
+            int initialPadding = (int)Math.Floor((formWidth - totalWidth) / 2.0);
+            int currentObjectPadding = initialPadding;
+            foreach (Control obj in objectsToCenter)
+            {
+                obj.Location = new Point(currentObjectPadding, objectsYPosition);
+                currentObjectPadding += obj.Width + GROUP_OBJECT_PADDING;
+            }
+
+        }
+
+        private void RepositionResetButton()
+        {
+            int formWidth = this.Size.Width;
+            int resetButtonWidth = resetButton.Width;
+            int resetButtonPadding = formWidth - RESET_BUTTON_RIGHT_PADDING - resetButtonWidth;
+
+            resetButton.Location = new Point(resetButtonPadding, RESET_BUTTON_TOP_PADDING);
+
+        }
+
+        private void FormResize_RecalculatePositions(object? sender, EventArgs e)
+        {
+            if (difficultyDropdown.Visible)
+                CenterGroupObjects([difficultyLabel, difficultyDropdown]);
+
+            if (scoreLabel.Visible)
+                CenterGroupObjects([scoreStaticLabel, scoreLabel]);
+
+            if (resetButton.Visible)
+                RepositionResetButton();
+
+            foreach (Control obj in CenterableObjects)
+            {
+                if (obj.Visible)
+                    CenterObject(obj);
+            }
+        }
+
+
+        #endregion UI Element Positioning
+
+        #region Helper Functions
+        private void SetChoiceButtonActivation(bool activation)
+        {
+            firstOptionButton.Enabled = activation;
+            secondOptionButton.Enabled = activation;
+            thirdOptionButton.Enabled = activation;
+            fourthOptionButton.Enabled = activation;
         }
 
         private void GenerateSounds()
@@ -137,20 +272,19 @@ namespace EarTrainer
                     tempNotes[Possibles.Count] = tempNote;
                     Possibles.Push(tempNote);
                 }
-                    
+
             }
             firstOptionButton.Text = Possibles.Pop();
-            firstOptionButton.Enabled = true;
             secondOptionButton.Text = Possibles.Pop();
-            secondOptionButton.Enabled = true;
             thirdOptionButton.Text = Possibles.Pop();
-            thirdOptionButton.Enabled = true;
             fourthOptionButton.Text = Possibles.Pop();
-            fourthOptionButton.Enabled = true;
+            SetChoiceButtonActivation(true);
             CorrectNote = tempNotes[Random.Shared.Next(0, 3)];
             CorrectSound = new Sound(CorrectNote);
-
         }
+
+        #endregion Helper Functions
+
 
     }
 }
