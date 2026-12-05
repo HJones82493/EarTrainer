@@ -69,6 +69,8 @@ namespace EarTrainer
             else
             {
                 playSoundButton.Text = "Play Sound";
+                correctIncorrectLabel.Text = "";
+                correctIncorrectLabel.Hide();
                 GenerateSounds();
             }
                 
@@ -76,6 +78,10 @@ namespace EarTrainer
 
         private void nextSound_Click(object sender, EventArgs e)
         {
+            int correctIncorrectLabelWidth;
+            int correctIncorrectLabelYPosition = correctIncorrectLabel.Location.Y;
+            int formWindowWidth = this.Width;
+
             string clickedText = (sender as Button).Text;
             if (clickedText.Equals(CorrectNote)){
                 Score++;
@@ -85,6 +91,10 @@ namespace EarTrainer
             {
                 correctIncorrectLabel.Text = "Incorrect! The correct answer was: " + CorrectNote;
             }
+            correctIncorrectLabelWidth = correctIncorrectLabel.Size.Width;
+            int remainingWidth = formWindowWidth - correctIncorrectLabelWidth;
+            int leftPositionAnchor = (int)Math.Floor(remainingWidth / 2.0);
+            correctIncorrectLabel.Location = new Point(leftPositionAnchor, correctIncorrectLabelYPosition);
             correctIncorrectLabel.Show();
             playSoundButton.Text = "Next Sound";
             firstOptionButton.Enabled = false;
