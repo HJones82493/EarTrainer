@@ -7,6 +7,16 @@ using System.Windows.Forms.VisualStyles;
 
 namespace EarTrainer
 {
+    /// <summary>
+    /// This class is designed to store sound info and allow it to be played
+    /// <example>
+    /// Usage:
+    /// <code>
+    /// Sound s = new Sound("C4");
+    /// s.PlaySound();
+    /// </code>
+    /// </example>
+    /// </summary>
     internal class Sound
     {
 
@@ -30,6 +40,13 @@ namespace EarTrainer
         public double Volume { get; set; }
         #endregion Public Variables
 
+        /// <summary>
+        /// Constructor for the Sound Class
+        /// </summary>
+        /// <param name="noteName">Sounds name in scientific pitch notation</param>
+        /// <param name="duration">Duration of the sound to be played in seconds</param>
+        /// <param name="volume">Volume in percentage to play the sound at</param>
+        /// <exception cref="ArgumentException"></exception>
         public Sound(string noteName, double duration = 2.0, double volume = 0.25)
         {
             this.NoteName = noteName;
@@ -44,11 +61,17 @@ namespace EarTrainer
         }
 
         #region Init Functions
+        /// <summary>
+        /// Function to calculate the closest C to that note
+        /// </summary>
         private void GetRootC()
         {
             this.IntervalNumber = this.NoteName[NoteName.Length - 1] - '0';
         }
 
+        /// <summary>
+        /// Function to get the number of half steps between the root C and the note
+        /// </summary>
         private void GetInterval()
         {
             string temp = this.NoteName.TrimEnd(NoteName[NoteName.Length - 1]);
@@ -62,6 +85,9 @@ namespace EarTrainer
             this.IntervalSeparation = interval.IndexOf(temp);
         }
 
+        /// <summary>
+        /// Function to calculate the frequency of the note
+        /// </summary>
         private void CalculateFrequency()
         {
             double baseFrequency = Sound.C_HERTZ[this.IntervalNumber];
@@ -70,7 +96,9 @@ namespace EarTrainer
         }
         #endregion Init Functions
 
-
+        /// <summary>
+        /// Function to turn the note into a stream that can be played
+        /// </summary>
         public void PlaySound()
         {
             if (this is null)
