@@ -1,0 +1,31 @@
+name: Build and Release C# Executable
+
+on:
+  push:
+    tags:
+      - 'v*' # Triggers whenever you push a tag starting with 'v' (e.g., v1.0.0)
+
+permissions:
+  contents: write # Required to create releases and upload files
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest # Change to ubuntu-latest or macos-latest if needed
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x' # Change to match your project's .NET version (e.g., 6.0.x, 9.0.x)
+
+      - name: Publish single-file executable
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./publish/*.exe
+          generate_release_notes: true
