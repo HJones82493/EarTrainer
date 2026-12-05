@@ -66,6 +66,9 @@ namespace EarTrainer
 
         public void PlaySound()
         {
+            if (this is null)
+                return;
+            
             int sampleRate = 44100;
             int samples = (int)(sampleRate * this.DurationInSeconds);
             short amplitude = (short)(this.Volume * short.MaxValue);
