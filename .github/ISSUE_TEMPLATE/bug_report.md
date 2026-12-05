@@ -1,8 +1,8 @@
 ---
 name: Bug report
 about: Report bugs found whilst using the software
-title: "[BUG] Description"
-labels: bug
+title: "[BUG] "
+labels: bug, enhancement
 assignees: HJones82493
 type: Bug
 

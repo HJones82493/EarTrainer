@@ -1,7 +1,7 @@
 ---
 name: Feature request
 about: Suggest an idea for this project
-title: ''
+title: "[REQUEST]"
 labels: enhancement
 assignees: HJones82493
 type: Feature
