@@ -9,22 +9,26 @@ namespace EarTrainer
 {
     internal class Sound
     {
-        // Private constants
+
+        #region Private Constants
         private static readonly double[] C_HERTZ = [16.35, 32.7, 65.4, 130.81, 261.63, 523.25, 1046.5, 2093, 4186, 9372];
 
         public static readonly string[] SHARP_INTERVALS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
         public static readonly string[] FLAT_INTERVALS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+        #endregion Private Constants
 
-        // Private variables
+        #region Private Variables
         private int IntervalSeparation;
         private int IntervalNumber;
         private double InternalFreuency;
+        #endregion Private Variables
 
-        // Public variables
+        #region Public Variables
         public string NoteName { get; } = String.Empty;
         public double Frequency { get; } = 0;
         public double DurationInSeconds { get; set; }
         public double Volume { get; set; }
+        #endregion Public Variables
 
         public Sound(string noteName, double duration = 2.0, double volume = 0.25)
         {
@@ -39,9 +43,10 @@ namespace EarTrainer
             this.Frequency = this.InternalFreuency;
         }
 
+        #region Init Functions
         private void GetRootC()
         {
-            this.IntervalNumber =  this.NoteName[NoteName.Length - 1] - '0';
+            this.IntervalNumber = this.NoteName[NoteName.Length - 1] - '0';
         }
 
         private void GetInterval()
@@ -63,6 +68,8 @@ namespace EarTrainer
             this.InternalFreuency = baseFrequency * Math.Pow(2.0, (this.IntervalSeparation / 12.0));
 
         }
+        #endregion Init Functions
+
 
         public void PlaySound()
         {
