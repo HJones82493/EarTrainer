@@ -5,7 +5,7 @@ namespace EarTrainer
     public partial class Form1 : Form
     {
 
-        // Private Constants
+        #region Private Constants
         private static readonly string WINDOW_TITLE = "Ear Trainer";
         private static readonly string PLAY_SOUND_BUTTON_DEFAULT_TEXT = "Play Sound";
         private static readonly string START_BUTTON_DEFAULT_TEXT = "Start";
@@ -26,7 +26,9 @@ namespace EarTrainer
         private static readonly string[] WithoutAccidentals = [
             "C", "D", "E", "F", "G", "A", "B"
         ];
+        #endregion Private Constants
 
+        #region Private Variables
         private string[] Notes = [];
         private int[] Octaves = [];
         private Stack<string> Possibles = [];
@@ -34,7 +36,11 @@ namespace EarTrainer
         private Sound? CorrectSound;
         private List<Control>? CenterableObjects;
 
+        #endregion Private Variables
+
+        #region Public Variables
         public int Score;
+        #endregion Public Variables
 
         public Form1()
         {
