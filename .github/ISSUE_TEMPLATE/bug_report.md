@@ -2,7 +2,7 @@
 name: Bug report
 about: Report bugs found whilst using the software
 title: "[BUG] "
-labels: bug, enhancement
+labels: bug
 assignees: HJones82493
 type: Bug
 
