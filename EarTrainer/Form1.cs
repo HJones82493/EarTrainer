@@ -15,10 +15,16 @@ namespace EarTrainer
         private static readonly string CORRECT_INCORRECT_LABEL_DEFAULT_TEXT = "";
         private static readonly string DIFFICULTY_LABEL_DEFAULT_TEXT = "Difficulty:";
         private static readonly int DEFAULT_DIFFICULTY = 0;
+        private static readonly int DEFAULT_OCTAVE_LOW = 0;
+        private static readonly int DEFAULT_OCTAVE_HIGH = 6;
+        private static readonly int MAXIMUM_SUPPORTED_OCTAVE = 7;
         private static readonly int DEFAULT_SCORE = 0;
         private static readonly int GROUP_OBJECT_PADDING = 5;
         private static readonly int RESET_BUTTON_RIGHT_PADDING = 30;
         private static readonly int RESET_BUTTON_TOP_PADDING = 15;
+        private static readonly int ERROR_MODAL_WIDTH = 400;
+        private static readonly int ERROR_MODAL_HEIGHT = 200;
+        private static readonly int ERROR_MESSAGE_Y_POSITION = 50;
 
         private static readonly string[] WithAccidentals = [
             "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"
@@ -49,7 +55,6 @@ namespace EarTrainer
             this.Text = WINDOW_TITLE;
             SetCenterableObjects();
             SetInitialState();
-
         }
 
         #region InitFunctions
@@ -74,6 +79,8 @@ namespace EarTrainer
             scoreLabel.Text = SCORE_LABEL_DEFAULT_TEXT;
             correctIncorrectLabel.Text = CORRECT_INCORRECT_LABEL_DEFAULT_TEXT;
             difficultyLabel.Text = DIFFICULTY_LABEL_DEFAULT_TEXT;
+            octavesDropdownLow.SelectedIndex = DEFAULT_OCTAVE_LOW;
+            octavesDropdownHigh.SelectedIndex = DEFAULT_OCTAVE_HIGH;
 
             // Next set positions of relevant UI objects
             CenterObject(correctIncorrectLabel);
@@ -98,6 +105,9 @@ namespace EarTrainer
             scoreStaticLabel.Hide();
             scoreLabel.Hide();
             buttonTable.Hide();
+            octavesLabel.Hide();
+            octavesDropdownLow.Hide();
+            octavesDropdownHigh.Hide();
         }
 
         private void SetStartedState()
@@ -187,9 +197,59 @@ namespace EarTrainer
             SetInitialState();
         }
 
+        private void difficultyDropdown_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int difficultySelection = (sender as ComboBox).SelectedIndex;
+            if (difficultySelection != 2)
+            {
+                if (octavesLabel.Visible == true)
+                {
+                    octavesLabel.Hide();
+                    octavesDropdownLow.Hide();
+                    octavesDropdownHigh.Hide();
+                }
+                return;
+            }
+
+            octavesLabel.Show();
+            octavesDropdownLow.Show();
+            octavesDropdownHigh.Show();
+            CenterGroupObjects([octavesLabel, octavesDropdownLow, octavesDropdownHigh]);
+
+            // This way we can remember what a user chose if they select an octave range and change the difficulty
+            // back and forth
+            if (octavesDropdownLow.SelectedIndex == DEFAULT_OCTAVE_LOW &&
+                octavesDropdownHigh.SelectedIndex == DEFAULT_OCTAVE_HIGH)
+            {
+                octavesDropdownLow.SelectedIndex = DEFAULT_OCTAVE_LOW;
+                octavesDropdownHigh.SelectedIndex = DEFAULT_OCTAVE_HIGH;
+            }
+
+        }
+
+        private void octavesDropdownLow_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int minimumOctave = (sender as ComboBox).SelectedIndex;
+            octavesDropdownHigh.Items.Clear();
+            for (int i = minimumOctave + 1; i <= MAXIMUM_SUPPORTED_OCTAVE; i++)
+                octavesDropdownHigh.Items.Add(i);
+            octavesDropdownHigh.SelectedIndex = 0;
+        }
+
         #endregion Button Event Handlers
 
         #region UI Element Positioning
+        private void DisableElements(object sender, EventArgs e)
+        {
+            foreach (Control control in GetVisibleElements())
+                control.Enabled = false;
+        }
+
+        private void EnableElements(object sender, EventArgs e)
+        {
+            foreach (Control control in GetVisibleElements())
+                control.Enabled = true;
+        }
         private void CenterObject(Control objectToCenter)
         {
             int formWidth = this.Size.Width;
@@ -241,11 +301,39 @@ namespace EarTrainer
             if (resetButton.Visible)
                 RepositionResetButton();
 
+            if (octavesLabel.Visible)
+                CenterGroupObjects([octavesLabel, octavesDropdownLow, octavesDropdownHigh]);
+
             foreach (Control obj in CenterableObjects)
             {
                 if (obj.Visible)
                     CenterObject(obj);
             }
+        }
+
+        private void CreateErrorPopup(string message)
+        {
+            Size errorModalSize = new Size(ERROR_MODAL_WIDTH, ERROR_MODAL_HEIGHT);
+
+            Form errorModal = new Form();
+            errorModal.Size = errorModalSize;
+            errorModal.MaximumSize = errorModalSize;
+            errorModal.MinimumSize = errorModalSize;
+
+            errorModal.Shown += DisableElements;
+            errorModal.FormClosed += EnableElements; 
+
+            Label errorMessageLabel = new Label();
+            errorMessageLabel.Text = message;
+            errorMessageLabel.Size = TextRenderer.MeasureText(message, errorMessageLabel.Font);
+            int errorMessageLabelXPosition = (int)Math.Floor((errorModal.Width - errorMessageLabel.Width) / 2.0);
+            errorMessageLabel.Location = new Point(errorMessageLabelXPosition, ERROR_MESSAGE_Y_POSITION);
+
+
+            errorModal.Controls.Add(errorMessageLabel);
+            errorMessageLabel.Show();
+            errorModal.Show();
+
         }
 
 
@@ -287,6 +375,18 @@ namespace EarTrainer
             SetChoiceButtonActivation(true);
             CorrectNote = tempNotes[Random.Shared.Next(0, 3)];
             CorrectSound = new Sound(CorrectNote);
+        }
+
+        private List<Control> GetVisibleElements()
+        {
+            List<Control> visibleElements = new List<Control>();
+            List<Control> controls = Controls.OfType<Control>().Cast<Control>().ToList();
+            foreach (Control control in controls)
+                if (control.Visible == true)
+                    visibleElements.Add(control);
+
+            return visibleElements;
+            
         }
 
         #endregion Helper Functions
