@@ -42,6 +42,9 @@
             scoreStaticLabel = new Label();
             scoreLabel = new Label();
             correctIncorrectLabel = new Label();
+            octavesLabel = new Label();
+            octavesDropdownLow = new ComboBox();
+            octavesDropdownHigh = new ComboBox();
             buttonTable.SuspendLayout();
             SuspendLayout();
             // 
@@ -108,10 +111,10 @@
             // 
             startButton.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             startButton.Location = new Point(300, 135);
-            startButton.Name = "startButton";
-            startButton.Size = new Size(200, 50);
             startButton.MaximumSize = new Size(200, 50);
             startButton.MinimumSize = new Size(200, 50);
+            startButton.Name = "startButton";
+            startButton.Size = new Size(200, 50);
             startButton.TabIndex = 1;
             startButton.Text = "Start";
             startButton.UseVisualStyleBackColor = true;
@@ -122,19 +125,20 @@
             difficultyDropdown.Anchor = AnchorStyles.Top;
             difficultyDropdown.DropDownStyle = ComboBoxStyle.DropDownList;
             difficultyDropdown.FormattingEnabled = true;
-            difficultyDropdown.Items.AddRange(new object[] { "Easy (single octave, no accidentals)", "Medium (single octave, includes accidentals)", "Hard (all octaves, includes accidentals)" });
-            difficultyDropdown.Location = new Point(239, 61);
+            difficultyDropdown.Items.AddRange(new object[] { "Easy (single octave, no accidentals)", "Medium (single octave, includes accidentals)", "Hard (multiple octaves, includes accidentals)" });
+            difficultyDropdown.Location = new Point(239, 71);
             difficultyDropdown.MaximumSize = new Size(403, 0);
             difficultyDropdown.MinimumSize = new Size(403, 0);
             difficultyDropdown.Name = "difficultyDropdown";
             difficultyDropdown.Size = new Size(403, 28);
             difficultyDropdown.TabIndex = 3;
+            difficultyDropdown.SelectedIndexChanged += difficultyDropdown_SelectedIndexChanged;
             // 
             // difficultyLabel
             // 
             difficultyLabel.Anchor = AnchorStyles.Top;
             difficultyLabel.AutoSize = true;
-            difficultyLabel.Location = new Point(103, 61);
+            difficultyLabel.Location = new Point(103, 71);
             difficultyLabel.Name = "difficultyLabel";
             difficultyLabel.Size = new Size(69, 20);
             difficultyLabel.TabIndex = 4;
@@ -144,10 +148,10 @@
             // 
             playSoundButton.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             playSoundButton.Location = new Point(300, 135);
-            playSoundButton.Name = "playSoundButton";
-            playSoundButton.Size = new Size(200, 50);
             playSoundButton.MaximumSize = new Size(200, 50);
             playSoundButton.MinimumSize = new Size(200, 50);
+            playSoundButton.Name = "playSoundButton";
+            playSoundButton.Size = new Size(200, 50);
             playSoundButton.TabIndex = 5;
             playSoundButton.Text = "Play Sound";
             playSoundButton.UseVisualStyleBackColor = true;
@@ -157,10 +161,10 @@
             // resetButton
             // 
             resetButton.Location = new Point(680, 15);
+            resetButton.MaximumSize = new Size(90, 29);
+            resetButton.MinimumSize = new Size(90, 29);
             resetButton.Name = "resetButton";
             resetButton.Size = new Size(90, 29);
-            resetButton.MinimumSize = new Size(90, 29);
-            resetButton.MaximumSize = new Size(90, 29);
             resetButton.TabIndex = 6;
             resetButton.Text = "Reset";
             resetButton.UseVisualStyleBackColor = true;
@@ -198,9 +202,42 @@
             correctIncorrectLabel.Text = "label1";
             correctIncorrectLabel.Visible = false;
             // 
+            // octavesLabel
+            // 
+            octavesLabel.AutoSize = true;
+            octavesLabel.Location = new Point(198, 15);
+            octavesLabel.Name = "octavesLabel";
+            octavesLabel.Size = new Size(61, 20);
+            octavesLabel.TabIndex = 10;
+            octavesLabel.Text = "Octaves";
+            // 
+            // octavesDropdownLow
+            // 
+            octavesDropdownLow.DropDownStyle = ComboBoxStyle.DropDownList;
+            octavesDropdownLow.FormattingEnabled = true;
+            octavesDropdownLow.Items.AddRange(new object[] { "0", "1", "2", "3", "4", "5", "6" });
+            octavesDropdownLow.Location = new Point(300, 15);
+            octavesDropdownLow.Name = "octavesDropdownLow";
+            octavesDropdownLow.Size = new Size(80, 28);
+            octavesDropdownLow.TabIndex = 11;
+            octavesDropdownLow.SelectedIndexChanged += octavesDropdownLow_SelectedIndexChanged;
+            // 
+            // octavesDropdownHigh
+            // 
+            octavesDropdownHigh.DropDownStyle = ComboBoxStyle.DropDownList;
+            octavesDropdownHigh.FormattingEnabled = true;
+            octavesDropdownHigh.Items.AddRange(new object[] { "0", "1", "2", "3", "4", "5", "6", "7" });
+            octavesDropdownHigh.Location = new Point(425, 15);
+            octavesDropdownHigh.Name = "octavesDropdownHigh";
+            octavesDropdownHigh.Size = new Size(80, 28);
+            octavesDropdownHigh.TabIndex = 12;
+            // 
             // Form1
             // 
             ClientSize = new Size(782, 453);
+            Controls.Add(octavesDropdownHigh);
+            Controls.Add(octavesDropdownLow);
+            Controls.Add(octavesLabel);
             Controls.Add(correctIncorrectLabel);
             Controls.Add(scoreLabel);
             Controls.Add(scoreStaticLabel);
@@ -232,6 +269,8 @@
         private Label scoreStaticLabel;
         private Label scoreLabel;
         private Label correctIncorrectLabel;
-
+        private Label octavesLabel;
+        private ComboBox octavesDropdownLow;
+        private ComboBox octavesDropdownHigh;
     }
 }
